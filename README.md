@@ -35,8 +35,7 @@ localhost `Host`, which stops other websites and DNS-rebinding attacks from reac
 3. Send your friend these steps:
 
 > **On your phone**
-> 1. Install **Termux** from F-Droid (https://f-droid.org/packages/com.termux/) or GitHub.
->    *Not* the Play Store version, which is outdated.
+> 1. Install **Termux** from the Google Play Store (https://play.google.com/store/apps/details?id=com.termux).
 > 2. Open Termux and paste: `curl -fsSL https://tv-boost.vercel.app/install.sh | bash`
 > 3. Chrome opens TV Boost. Tap ⋮ → **Add to Home screen** to install it.
 >
