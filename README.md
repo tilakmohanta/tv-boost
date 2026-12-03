@@ -2,6 +2,12 @@
 
 Speed up and remote-control an **Android / Google TV** from an Android phone.
 
+**👉 Get it: https://tv-boost.vercel.app**. Install Termux, then paste:
+
+```bash
+curl -fsSL https://tv-boost.vercel.app/install.sh | bash
+```
+
 - **Boost**: closes background apps, frees memory and clears app caches
 - **Snappier menus**: turns down Android's menu animations (the biggest easy speed-up)
 - **Memory hogs**: see what's eating RAM and stop it
@@ -25,13 +31,13 @@ localhost `Host`, which stops other websites and DNS-rebinding attacks from reac
 ## Sharing with a friend
 
 1. Build the installer: `npm run build`. This writes **`dist/install.sh`**, one file with the whole app inside.
-2. Host that file anywhere that serves raw text: a GitHub repo or Gist, Vercel, and so on.
+2. Deploy: `vercel deploy --prod` builds it and serves `/install.sh` plus the landing page in `site/`.
 3. Send your friend these steps:
 
 > **On your phone**
 > 1. Install **Termux** from F-Droid (https://f-droid.org/packages/com.termux/) or GitHub.
 >    *Not* the Play Store version, which is outdated.
-> 2. Open Termux and paste: `curl -fsSL <YOUR-URL>/install.sh | bash`
+> 2. Open Termux and paste: `curl -fsSL https://tv-boost.vercel.app/install.sh | bash`
 > 3. Chrome opens TV Boost. Tap ⋮ → **Add to Home screen** to install it.
 >
 > **On the TV (one time)**: Settings → System → About → press OK on *Android TV OS build*
