@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b0d12">
+  <meta name="description" content="Remote control and speed-up toolkit for Android / Google TV">
+  <title>TV Boost</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="/icon.svg" alt="" width="28" height="28"><span>TV Boost</span></div>
+    <button id="tvPill" class="pill" data-go="setup"><span class="dot"></span><span id="tvName">No TV</span></button>
+  </header>
+
+  <main>
+    <!-- ============================== SETUP -->
+    <section id="view-setup" class="view">
+      <div id="adbMissing" class="card warn" hidden></div>
+
+      <div class="card">
+        <h2>1 · Prepare the TV <small>(one time)</small></h2>
+        <ol class="steps">
+          <li>On the TV open <b>Settings → System → About</b> <span class="muted">(or Device Preferences → About)</span>.</li>
+          <li>Highlight <b>Android TV OS build</b> and press <b>OK 7 times</b> until it says "You are now a developer".</li>
+          <li>Go back to <b>System → Developer options</b> and turn on <b>USB debugging</b>. If you see <b>Network debugging</b>, turn that on too.</li>
+          <li>Note the TV's IP address: <b>Settings → Network &amp; Internet →</b> your Wi-Fi.</li>
+        </ol>
+        <p class="muted">This phone must be on the <b>same Wi-Fi</b> as the TV.</p>
+      </div>
+
+      <div class="card">
+        <h2>2 · Connect</h2>
+        <button id="scanBtn" class="btn primary wide">🔍 Find my TV</button>
+        <div id="scanResults" class="list"></div>
+        <form id="connectForm" class="row">
+          <input id="addr" inputmode="decimal" autocomplete="off" placeholder="TV IP, e.g. 192.168.1.40" required>
+          <button class="btn primary">Connect</button>
+        </form>
+        <details>
+          <summary>TV only shows "Wireless debugging" with a pairing code?</summary>
+          <p class="muted">On the TV open <b>Developer options → Wireless debugging → Pair device with pairing code</b>. Enter the IP:port and 6-digit code it shows:</p>
+          <form id="pairForm" class="row">
+            <input id="pairAddr" inputmode="decimal" autocomplete="off" placeholder="IP:port, e.g. 192.168.1.40:37123" required>
+            <input id="pairCode" inputmode="numeric" maxlength="6" placeholder="Code" class="code" required>
+            <button class="btn">Pair</button>
+          </form>
+          <p class="muted">Then connect above using the IP:port shown on the main Wireless debugging screen.</p>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>Connected TVs</h2>
+        <div id="deviceList" class="list"><p class="muted">None yet.</p></div>
+      </div>
+    </section>
+
+    <!-- ============================== REMOTE -->
+    <section id="view-remote" class="view" hidden>
+      <div class="remote">
+        <div class="r-row">
+          <button class="key round danger" data-key="power" aria-label="Power">⏻</button>
+          <button class="key round" data-key="input" aria-label="Input">⇄</button>
+          <button class="key round" data-key="settings" aria-label="Settings">⚙︎</button>
+          <button class="key round" data-key="assist" aria-label="Assistant">🎙</button>
+        </div>
+
+        <div class="dpad">
+          <button class="key up" data-key="up" data-repeat aria-label="Up">▲</button>
+          <button class="key left" data-key="left" data-repeat aria-label="Left">◀</button>
+          <button class="key ok" data-key="ok" aria-label="OK">OK</button>
+          <button class="key right" data-key="right" data-repeat aria-label="Right">▶</button>
+          <button class="key down" data-key="down" data-repeat aria-label="Down">▼</button>
+        </div>
+
+        <div class="r-row">
+          <button class="key round" data-key="back" aria-label="Back">↩</button>
+          <button class="key round" data-key="home" aria-label="Home">⌂</button>
+          <button class="key round" data-key="menu" aria-label="Menu">☰</button>
+        </div>
+
+        <div class="r-row">
+          <div class="rocker">
+            <button class="key" data-key="volup" data-repeat aria-label="Volume up">＋</button>
+            <span>VOL</span>
+            <button class="key" data-key="voldown" data-repeat aria-label="Volume down">－</button>
+          </div>
+          <div class="media">
+            <button class="key" data-key="rew" aria-label="Rewind">⏪</button>
+            <button class="key" data-key="playpause" aria-label="Play/Pause">⏯</button>
+            <button class="key" data-key="ff" aria-label="Fast forward">⏩</button>
+            <button class="key" data-key="mute" aria-label="Mute">🔇</button>
+          </div>
+          <div class="rocker">
+            <button class="key" data-key="chup" aria-label="Channel up">＋</button>
+            <span>CH</span>
+            <button class="key" data-key="chdown" aria-label="Channel down">－</button>
+          </div>
+        </div>
+
+        <form id="typeForm" class="row">
+          <input id="typeText" placeholder="Type on the TV (search, passwords…)" autocomplete="off" enterkeyhint="send">
+          <button class="btn">Send</button>
+        </form>
+        <p class="muted center">Tip: hold the arrows or volume to repeat. On a computer, use your keyboard arrows, Enter and Esc.</p>
+      </div>
+    </section>
+
+    <!-- ============================== BOOST -->
+    <section id="view-boost" class="view" hidden>
+      <div class="card">
+        <div class="h-row"><h2 id="devTitle">TV health</h2><button id="refreshStats" class="btn ghost small">↻</button></div>
+        <div id="stats" class="stats"><p class="muted">Loading…</p></div>
+      </div>
+
+      <div class="card hero">
+        <button id="boostBtn" class="btn boost">🚀 Boost now</button>
+        <p class="muted center">Closes background apps, frees memory and clears app caches. Safe to run anytime.</p>
+        <ul id="boostLog" class="log"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Snappier menus</h2>
+        <p class="muted">Android's menu animations make an older TV feel slow. Turn them down for an instant speed-up.</p>
+        <div class="seg" id="animSeg">
+          <button data-scale="0">Off <small>fastest</small></button>
+          <button data-scale="0.5">2× <small>recommended</small></button>
+          <button data-scale="1">Normal</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="h-row"><h2>Memory hogs</h2><button id="loadProcs" class="btn ghost small">Scan</button></div>
+        <div id="procs" class="list"><p class="muted">Tap Scan to see what's using memory right now.</p></div>
+      </div>
+
+      <div class="card">
+        <div class="h-row"><h2>Turn off unused apps</h2><button id="loadPkgs" class="btn ghost small">Load</button></div>
+        <p class="muted">Preinstalled apps you never use still run in the background. Turning one off is reversible, and core system apps are locked 🔒.</p>
+        <div class="row">
+          <input id="pkgFilter" placeholder="Search apps…" autocomplete="off">
+          <select id="pkgKind"><option value="all">All</option><option value="system">Preinstalled</option><option value="user">Downloaded</option><option value="disabled">Turned off</option></select>
+        </div>
+        <div id="pkgs" class="list scroll"></div>
+      </div>
+
+      <div class="card">
+        <h2>Restart</h2>
+        <p class="muted">A weekly restart is the simplest fix for a sluggish TV.</p>
+        <button id="rebootBtn" class="btn wide">Restart TV</button>
+      </div>
+    </section>
+
+    <!-- ============================== APPS -->
+    <section id="view-apps" class="view" hidden>
+      <div class="row"><input id="appFilter" placeholder="Search apps…" autocomplete="off"><button id="loadApps" class="btn ghost">↻</button></div>
+      <div id="apps" class="grid"><p class="muted">Connect a TV to see its apps.</p></div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button data-go="remote"><span>🎮</span>Remote</button>
+    <button data-go="boost"><span>🚀</span>Boost</button>
+    <button data-go="apps"><span>▦</span>Apps</button>
+    <button data-go="setup"><span>🔌</span>Setup</button>
+  </nav>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

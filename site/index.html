@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d12">
+  <title>TV Boost: speed up your Android TV</title>
+  <meta name="description" content="Speed up and remote-control an Android / Google TV from your Android phone.">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <style>
+    :root { --bg:#0b0d12; --card:#151922; --card2:#1d2330; --line:#262d3b; --text:#e9edf5; --muted:#8b93a7; --accent:#5b8cff; --accent2:#8a5bff; --good:#35c98a; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+    main { max-width:640px; margin:0 auto; padding:32px 18px 60px; }
+    header { display:flex; gap:14px; align-items:center; margin-bottom:8px; }
+    header img { width:56px; height:56px; }
+    h1 { margin:0; font-size:28px; }
+    .lead { color:var(--muted); margin:8px 0 28px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin-bottom:14px; }
+    h2 { font-size:17px; margin:0 0 10px; display:flex; gap:10px; align-items:center; }
+    .n { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; font-size:14px; background:linear-gradient(135deg,var(--accent),var(--accent2)); flex:none; }
+    ol { margin:0; padding-left:22px; } li { margin:4px 0; }
+    .muted { color:var(--muted); font-size:14px; }
+    .cmd { display:flex; gap:8px; margin-top:10px; }
+    code { font-family:ui-monospace,Menlo,monospace; font-size:13.5px; }
+    .cmd code { flex:1; min-width:0; overflow-x:auto; white-space:nowrap; background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:12px; }
+    button, .btn { border:0; border-radius:10px; padding:0 16px; font:inherit; font-weight:600; color:#fff; background:var(--accent); cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; }
+    .btn { padding:10px 16px; margin-top:10px; }
+    a { color:var(--accent); }
+    .features { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:24px; }
+    .f { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; font-size:14px; }
+    .f b { display:block; font-size:15px; }
+    footer { color:var(--muted); font-size:13px; margin-top:28px; }
+  </style>
+</head>
+<body>
+<main>
+  <header><img src="/icon.svg" alt=""><h1>TV Boost</h1></header>
+  <p class="lead">Make a slow Android / Google TV feel fast again, and control it from your Android phone.</p>
+
+  <div class="features">
+    <div class="f"><b>🚀 One-tap boost</b>Close background apps, free memory, clear caches.</div>
+    <div class="f"><b>⚡ Snappier menus</b>Turn off the menu animations that make the TV feel slow.</div>
+    <div class="f"><b>🧹 Turn off bloat</b>Disable preinstalled apps you never use. Reversible.</div>
+    <div class="f"><b>🎮 Phone remote</b>D-pad, volume, typing and app launcher.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">1</span>Install Termux on your Android phone</h2>
+    <p>Get it from <a href="https://f-droid.org/packages/com.termux/" rel="noopener">F-Droid</a> or <a href="https://github.com/termux/termux-app/releases" rel="noopener">GitHub</a>.</p>
+    <p class="muted">Don't use the Play Store version; it's outdated and the install will fail.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">2</span>Paste this into Termux</h2>
+    <div class="cmd"><code id="cmd">curl -fsSL https://…/install.sh | bash</code><button id="copy">Copy</button></div>
+    <p class="muted">Takes 1–3 minutes the first time. When Chrome opens TV Boost, tap ⋮ → <b>Add to Home screen</b>.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">3</span>Turn on debugging on the TV (one time)</h2>
+    <ol>
+      <li><b>Settings → System → About</b> (or Device Preferences → About).</li>
+      <li>Highlight <b>Android TV OS build</b> and press <b>OK 7 times</b>.</li>
+      <li>Back to <b>System → Developer options</b> → turn on <b>USB debugging</b>, and <b>Network debugging</b> if it's listed.</li>
+    </ol>
+    <p class="muted">Phone and TV must be on the same Wi-Fi.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">4</span>Connect &amp; boost</h2>
+    <p>In TV Boost tap <b>Find my TV</b> → <b>Connect</b>, then press <b>Allow</b> on the TV. Go to the <b>Boost</b> tab and tap <b>🚀 Boost now</b>, then set menus to <b>2×</b>.</p>
+    <p class="muted">Next time, just open Termux. It starts TV Boost automatically.</p>
+  </div>
+
+  <footer>
+    Everything runs on your own phone and Wi-Fi; nothing is sent to the internet.
+    Every change can be undone in the app.
+    <a href="https://github.com/tilakmohanta/tv-boost" rel="noopener">Source on GitHub</a>
+  </footer>
+</main>
+<script>
+  const cmd = `curl -fsSL ${location.origin}/install.sh | bash`;
+  document.getElementById('cmd').textContent = cmd;
+  document.getElementById('copy').onclick = async (e) => {
+    try { await navigator.clipboard.writeText(cmd); e.target.textContent = 'Copied!'; }
+    catch { getSelection().selectAllChildren(document.getElementById('cmd')); e.target.textContent = 'Select & copy'; }
+    setTimeout(() => (e.target.textContent = 'Copy'), 2000);
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "tv-boost",
+  "version": "1.0.0",
+  "description": "PWA + local ADB bridge to control and speed up Android / Google TV",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "node bridge/server.js",
+    "build": "node scripts/build-installer.js"
+  },
+  "engines": { "node": ">=18" }
+}
