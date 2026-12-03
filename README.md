@@ -59,3 +59,7 @@ npm start                             # opens http://localhost:8765
 - Animations: Boost tab → **Normal**
 - Turned-off apps: Boost tab → filter **Turned off** → **Turn on**
 - Disable debugging on the TV: Developer options → turn off USB/Network debugging
+
+## License
+
+[MIT](LICENSE) © 2026 Tilak Mohanta
